@@ -1,90 +1,26 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Art Heist — Sliding Gallery</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f0e8"><title>Art Puzzle — Галерея</title>
 <style>
-:root{--ink:#20242b;--muted:#7d8490;--line:#e9ebef;--accent:#5369d8}
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#fbfbfc;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-#app{height:100%;display:flex;flex-direction:column}header{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#fff}
-.brand{font-size:13px;font-weight:850;letter-spacing:.16em}.brand b{color:var(--accent)}.tag{font-size:10px;color:var(--muted);letter-spacing:.12em}
-main{width:min(980px,100%);margin:auto;flex:1;min-height:0;padding:18px 18px 12px;display:flex;flex-direction:column}
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}.eyebrow{font-size:10px;color:var(--accent);font-weight:800;letter-spacing:.18em}h1{font-size:clamp(22px,4vw,31px);letter-spacing:-.045em;margin:5px 0}.desc{font-size:12px;color:var(--muted)}
-.actions{display:flex;gap:7px;flex-wrap:wrap}button,select{border:1px solid var(--line);background:white;color:var(--ink);border-radius:11px;padding:9px 12px;font:inherit;font-size:11px}button.primary{background:var(--ink);color:white;border-color:var(--ink);font-weight:700}
-#game{position:relative;flex:1;min-height:270px;border:1px solid #eceef2;border-radius:20px;background:linear-gradient(145deg,#f5f6f9,#eef0f4);overflow:hidden;display:flex;align-items:center;justify-content:center}
-#board{display:grid;gap:4px;padding:7px;background:white;border:1px solid #e5e7ed;border-radius:14px;box-shadow:0 15px 45px #27334c16;touch-action:manipulation}
-.tile{border:0;border-radius:5px;padding:0;overflow:hidden;background-size:cover;background-repeat:no-repeat;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff48;transition:transform .12s,filter .12s}
-.tile:active{transform:scale(.96);filter:brightness(1.06)}.empty{background:transparent;box-shadow:none;border:1px dashed #d9dde6}
-.caption{position:absolute;left:15px;bottom:13px;color:#7b8290;font-size:10px;letter-spacing:.04em}
-.bottom{display:flex;align-items:center;gap:12px;padding:13px 2px 0}.bar{height:5px;background:#e8eaf0;border-radius:10px;flex:1;overflow:hidden}.fill{height:100%;width:0;background:var(--accent);transition:width .2s}.stat{font-size:11px;color:var(--muted);white-space:nowrap}
-#info{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px 0}.painting{font-size:12px;font-weight:700}.artist{font-size:11px;color:var(--muted);margin-top:3px}.hint{font-size:10px;color:var(--muted);text-align:right}
-#modal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#fbfcfff0;backdrop-filter:blur(7px);z-index:3;text-align:center;padding:20px}.card{max-width:340px;background:white;border:1px solid var(--line);border-radius:18px;padding:25px;box-shadow:0 20px 60px #202b4518}.seal{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#edf0ff;color:var(--accent);font-size:23px;margin:0 auto 12px}.card h2{font-size:24px;letter-spacing:-.04em;margin:0 0 8px}.card p{font-size:12px;color:var(--muted);line-height:1.55}.card .fact{background:#f7f8fb;padding:11px;border-radius:11px;margin:13px 0;text-align:left;color:#555e6b}
-@media(max-width:600px){header{height:52px;padding:0 13px}main{padding:13px 10px 9px}.top{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions select{flex:1}#game{border-radius:15px}.hint{display:none}#info{align-items:flex-start}.caption{left:9px;bottom:8px}}
-</style></head>
-<body><div id="app">
-<header><div class="brand">ART <b>HEIST</b></div><div class="tag">THE ART OF PLAY</div></header>
-<main>
-<div class="top"><div><div class="eyebrow">THE MODERN COLLECTION · 001</div><h1>Restore the masterpiece.</h1><div class="desc">Сдвигай соседние плитки в пустую ячейку, чтобы восстановить картину.</div></div>
-<div class="actions"><select id="size"><option value="3">3 × 3 · Easy</option><option value="4" selected>4 × 4 · Medium</option><option value="5">5 × 5 · Hard</option></select><button id="restart">Начать заново</button><button id="preview" class="primary">Образец</button></div></div>
-<div id="game"><div id="board"></div><div class="caption">SLIDING ART PUZZLE · NO TIMER, JUST FOCUS</div><div id="modal"><div class="card"><div class="seal">✓</div><h2>Masterpiece restored.</h2><p>Ты собрал картину. Время узнать немного больше об искусстве.</p><div class="fact" id="fact"></div><button class="primary" id="next">Следующая картина</button></div></div></div>
-<div class="bottom"><div class="bar"><div class="fill" id="fill"></div></div><div class="stat" id="moves">Ходы: 0</div><div class="stat" id="progress">0 / 16</div></div>
-<div id="info"><div><div class="painting" id="title">Abstract Still Life</div><div class="artist" id="artist">Original study · 2026</div></div><div class="hint">Нажми на плитку рядом с пустым местом</div></div>
-</main></div>
+:root{--ink:#25251f;--muted:#77766e;--paper:#f4f0e8;--panel:#fffdf8;--line:#ded8cb;--gold:#a47c42;--green:#35483b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}header{padding:22px 18px 14px;text-align:center}.eyebrow{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:700}h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(30px,7vw,46px);margin:8px 0 5px;letter-spacing:-.04em}.sub{font-size:13px;color:var(--muted);margin:0}main{width:min(100%,760px);margin:0 auto;padding:8px 14px 38px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 8px 28px #30291b0b}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:3px 2px 12px}.section-head h2{font:500 20px Georgia,serif;margin:0}.section-head span{font-size:11px;color:var(--muted)}.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.art-card{padding:7px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left;color:inherit;cursor:pointer;min-width:0}.art-card.active{border:2px solid var(--gold);padding:6px;box-shadow:0 0 0 2px #a47c4218}.art-card img{display:block;width:100%;aspect-ratio:1.25;object-fit:cover;border-radius:7px;background:#e7e1d5}.art-card strong{display:block;font:500 14px Georgia,serif;margin:8px 3px 2px}.art-card small{display:block;color:var(--muted);font-size:11px;margin:0 3px 4px}.game{margin-top:14px}.art-meta{text-align:center;margin:0 0 12px}.art-meta h2{font:500 23px Georgia,serif;margin:2px 0 4px}.art-meta p{margin:0;color:var(--muted);font-size:12px}.board-wrap{max-width:520px;margin:0 auto;background:var(--green);padding:7px;border-radius:8px;box-shadow:0 8px 20px #20291f25}.board{display:grid;gap:5px;aspect-ratio:1;width:100%;touch-action:manipulation}.tile{position:relative;border:0;border-radius:2px;padding:0;background-repeat:no-repeat;background-color:#ddd;cursor:pointer;overflow:hidden;min-width:0;min-height:0;transition:filter .12s,transform .12s;outline:0}.tile:focus-visible{outline:3px solid #e8c78c;outline-offset:-3px}.tile.selected{outline:4px solid #e6c17c;outline-offset:-4px;filter:brightness(1.13);z-index:1;transform:scale(.97)}.tile.correct:after{content:"";position:absolute;inset:0;border:1px solid #fff4;pointer-events:none}.controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.controls label{font-size:12px;color:var(--muted)}select,button.action{font:inherit;border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:#fffdf8;color:var(--ink);font-size:13px}button.action{cursor:pointer}button.primary{background:var(--green);border-color:var(--green);color:white}.stats{display:flex;justify-content:center;gap:22px;margin:11px 0 0;color:var(--muted);font-size:12px}.stats b{color:var(--ink);font-weight:650}.instructions{text-align:center;color:var(--muted);font-size:12px;line-height:1.5;margin:12px auto 0;max-width:420px}.win{display:none;text-align:center;margin:13px 0 0;padding:12px;border-radius:12px;background:#eef2e9;color:#314333;font-size:13px}.win.show{display:block}.credits{font-size:10px;color:#888;text-align:center;margin:16px 0 0}.credits a{color:inherit}@media(min-width:620px){.gallery{grid-template-columns:repeat(4,minmax(0,1fr))}.panel{padding:19px}.board-wrap{padding:9px}.board{gap:6px}}
+</style></head><body><header><div class="eyebrow">A little museum of art</div><h1>Art Puzzle</h1><p class="sub">Собери шедевр по фрагментам</p></header><main>
+<section class="panel"><div class="section-head"><h2>Выбери картину</h2><span>Коллекция · 4 произведения</span></div><div class="gallery" id="gallery"></div></section>
+<section class="panel game" aria-label="Игровое поле"><div class="art-meta"><h2 id="artTitle"></h2><p id="artInfo"></p></div><div class="board-wrap"><div class="board" id="board" aria-label="Пазл"></div></div>
+<div class="controls"><label for="size">Сложность</label><select id="size"><option value="3">3 × 3 · Легко</option><option value="4" selected>4 × 4 · Средне</option><option value="5">5 × 5 · Сложно</option></select><button class="action primary" id="shuffle">Перемешать</button><button class="action" id="show">Показать картину</button></div>
+<div class="stats"><span>Ходы: <b id="moves">0</b></span><span>Собрано: <b id="progress">0%</b></span></div><p class="instructions">Нажми на один фрагмент, затем на другой — они поменяются местами. Собери картину целиком. Пустой клетки нет.</p><div class="win" id="win">Прекрасно! Шедевр собран. Ты завершил(а) эту картину!</div><div class="credits" id="credit"></div></section></main>
 <script>
-const board=document.querySelector('#board'),sizeSel=document.querySelector('#size'),game=document.querySelector('#game');
-const titles=[["Abstract Still Life","Original study · 2026","Эта оригинальная композиция создана специально для игры. Цветовые формы вдохновлены натюрмортами модернистов."],["Garden in Blue","Original study · 2026","В этой композиции цвет и ритм форм создают ощущение спокойного сада. Рассматривай детали, пока восстанавливаешь изображение."],["Golden Afternoon","Original study · 2026","Тёплая палитра и геометрические силуэты напоминают о том, как художники передают свет и настроение."]];
-let n=4,tiles=[],moves=0,empty=15,artUrl='',solved=false,showing=false,level=0;
-function artwork(which){
- const c=document.createElement('canvas');c.width=900;c.height=900;const x=c.getContext('2d');
- const palettes=[['#d8d6c8','#c16e55','#38575c','#e3b96d'],['#dce4df','#577b78','#d8b79c','#e7d9c5'],['#e9d7b9','#b76e4c','#41545a','#d7a84f']][which%3];
- let g=x.createLinearGradient(0,0,900,900);g.addColorStop(0,palettes[0]);g.addColorStop(1,palettes[1]);x.fillStyle=g;x.fillRect(0,0,900,900);
- x.fillStyle=palettes[3];x.beginPath();x.arc(670,210,105,0,Math.PI*2);x.fill();
- x.fillStyle=palettes[2];x.beginPath();x.moveTo(80,730);x.bezierCurveTo(180,390,320,250,490,360);x.bezierCurveTo(630,450,670,600,820,730);x.closePath();x.fill();
- x.fillStyle=palettes[1];x.beginPath();x.ellipse(430,560,185,265,-.3,0,Math.PI*2);x.fill();
- x.fillStyle=palettes[3];x.beginPath();x.ellipse(430,410,120,145,.3,0,Math.PI*2);x.fill();
- x.strokeStyle=palettes[2];x.lineWidth=24;x.beginPath();x.moveTo(100,170);x.bezierCurveTo(300,40,620,70,810,190);x.stroke();
- x.fillStyle='#f2eee5';x.fillRect(0,780,900,120);
- for(let i=0;i<65;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.12})`;x.beginPath();x.arc(Math.random()*900,Math.random()*900,Math.random()*12,0,7);x.fill()}
- return c.toDataURL('image/jpeg',.92);
-}
-function shuffleSolvable(arr){
- // Perform legal random moves from solved state, guaranteeing solvability.
- let blank=arr.length-1,prev=-1;
- for(let k=0;k<Math.max(100,n*n*35);k++){
-  const r=Math.floor(blank/n),c=blank%n,opts=[];
-  if(r>0)opts.push(blank-n);if(r<n-1)opts.push(blank+n);if(c>0)opts.push(blank-1);if(c<n-1)opts.push(blank+1);
-  const valid=opts.filter(v=>v!==prev);const next=valid[Math.floor(Math.random()*valid.length)];
-  [arr[blank],arr[next]]=[arr[next],arr[blank]];prev=blank;blank=next;
- }
- return arr;
-}
-function render(){
- board.innerHTML='';board.style.gridTemplateColumns=`repeat(${n},1fr)`;
- const max=Math.min(game.clientWidth-36,game.clientHeight-36,520);
- const gap=4,side=Math.floor((max-gap*(n-1)-14)/n);
- board.style.width=(side*n+gap*(n-1)+14)+'px';
- const complete=tiles.filter((v,i)=>v===i).length;
- document.querySelector('#moves').textContent='Ходы: '+moves;
- document.querySelector('#progress').textContent=complete+' / '+(n*n);
- document.querySelector('#fill').style.width=(complete/(n*n)*100)+'%';
- tiles.forEach((v,pos)=>{
-  const b=document.createElement('button');b.className='tile'+(v===n*n-1?' empty':'');b.style.width=side+'px';b.style.height=side+'px';
-  if(v!==n*n-1){
-   const row=Math.floor(v/n),col=v%n;
-   b.style.backgroundImage=`url("${artUrl}")`;
-   b.style.backgroundSize=`${n*100}% ${n*100}%`;
-   b.style.backgroundPosition=`${n===1?0:col/(n-1)*100}% ${n===1?0:row/(n-1)*100}%`;
-   b.setAttribute('aria-label','Плитка пазла');
-  }else{b.disabled=true;}
-  b.addEventListener('click',()=>move(pos));board.appendChild(b);
- });
-}
-function adjacent(a,b){return Math.abs(Math.floor(a/n)-Math.floor(b/n))+Math.abs(a%n-b%n)===1}
-function move(pos){if(solved||showing||!adjacent(pos,empty))return;[tiles[pos],tiles[empty]]=[tiles[empty],tiles[pos]];empty=pos;moves++;render();if(tiles.every((v,i)=>v===i)){solved=true;const t=titles[level%titles.length];document.querySelector('#fact').textContent=t[2];document.querySelector('#modal').style.display='flex';}}
-function newGame(next=false){if(next)level++;n=Number(sizeSel.value);moves=0;solved=false;showing=false;document.querySelector('#modal').style.display='none';const t=titles[level%titles.length];document.querySelector('#title').textContent=t[0];document.querySelector('#artist').textContent=t[1];artUrl=artwork(level);tiles=Array.from({length:n*n},(_,i)=>i);shuffleSolvable(tiles);empty=tiles.indexOf(n*n-1);render();}
-document.querySelector('#restart').onclick=()=>newGame(false);
-document.querySelector('#next').onclick=()=>newGame(true);
-sizeSel.onchange=()=>newGame(false);
-document.querySelector('#preview').onclick=()=>{if(showing)return;showing=true;const old=tiles.slice();tiles=Array.from({length:n*n},(_,i)=>i);empty=n*n-1;render();setTimeout(()=>{tiles=old;empty=tiles.indexOf(n*n-1);showing=false;render()},1200)};
-window.addEventListener('resize',render);newGame();
+const artworks=[
+{title:'Рождение Венеры',artist:'Сандро Боттичелли',era:'Раннее Возрождение · около 1485',file:'Birth_of_Venus_Botticelli.jpg',source:'https://commons.wikimedia.org/wiki/File:Birth_of_Venus_Botticelli.jpg'},
+{title:'Мона Лиза',artist:'Леонардо да Винчи',era:'Высокое Возрождение · около 1503–1519',file:'Leonardo_da_Vinci_-_Mona_Lisa.jpg',source:'https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_-_Mona_Lisa.jpg'},
+{title:'Водяные лилии',artist:'Клод Моне',era:'Импрессионизм · 1916',file:'Claude_Monet_-_Water_Lilies_-_Google_Art_Project.jpg',source:'https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Water_Lilies_-_Google_Art_Project.jpg'},
+{title:'Звёздная ночь',artist:'Винсент ван Гог',era:'Постимпрессионизм · 1889',file:'Vincent_van_Gogh_Starry_Night.jpg',source:'https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_Starry_Night.jpg'}];
+const imgURL=a=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(a.file);
+let artIndex=0,n=4,order=[],selected=null,moves=0,solved=false;
+const $=id=>document.getElementById(id),board=$('board');
+function makeGallery(){$('gallery').innerHTML='';artworks.forEach((a,i)=>{let b=document.createElement('button');b.className='art-card'+(i===artIndex?' active':'');let im=document.createElement('img');im.loading='lazy';im.alt=a.title;im.src=imgURL(a);let name=document.createElement('strong');name.textContent=a.title;let meta=document.createElement('small');meta.textContent=a.artist+' · '+a.era.split(' · ')[0];b.append(im,name,meta);b.addEventListener('click',()=>{artIndex=i;makeGallery();startGame()});$('gallery').appendChild(b)})}
+function shuffleOrder(){order=Array.from({length:n*n},(_,i)=>i);for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}if(order.every((v,i)=>v===i))[order[0],order[1]]=[order[1],order[0]]}
+function startGame(){n=+$('size').value;moves=0;selected=null;solved=false;$('win').classList.remove('show');shuffleOrder();render()}
+function render(){let a=artworks[artIndex];$('artTitle').textContent=a.title;$('artInfo').textContent=a.artist+' · '+a.era;$('credit').textContent='Изображение: Wikimedia Commons · произведение общественного достояния';board.style.gridTemplateColumns='repeat('+n+',1fr)';board.innerHTML='';order.forEach((piece,pos)=>{let tile=document.createElement('button');tile.className='tile';tile.type='button';tile.setAttribute('aria-label','Фрагмент '+(piece+1));let x=piece%n,y=Math.floor(piece/n);tile.style.backgroundImage='url("'+imgURL(a)+'")';tile.style.backgroundSize=(n*100)+'% '+(n*100)+'%';tile.style.backgroundPosition=(x/(n-1)*100)+'% '+(y/(n-1)*100)+'%';if(selected===pos)tile.classList.add('selected');if(piece===pos)tile.classList.add('correct');tile.addEventListener('click',()=>tap(pos));board.appendChild(tile)});$('moves').textContent=moves;let correct=order.filter((v,i)=>v===i).length;$('progress').textContent=Math.round(correct/(n*n)*100)+'%'}
+function tap(pos){if(solved)return;if(selected===null){selected=pos;render();return}if(selected===pos){selected=null;render();return}[order[selected],order[pos]]=[order[pos],order[selected]];selected=null;moves++;let done=order.every((v,i)=>v===i);render();if(done){solved=true;$('win').classList.add('show');$('progress').textContent='100%'}}
+$('shuffle').addEventListener('click',startGame);$('size').addEventListener('change',startGame);$('show').addEventListener('click',()=>{window.open(imgURL(artworks[artIndex]),'_blank','noopener')});makeGallery();startGame();
 </script></body></html>

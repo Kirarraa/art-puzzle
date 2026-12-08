@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Art Heist — Sliding Gallery</title>
+<style>
+:root{--ink:#20242b;--muted:#7d8490;--line:#e9ebef;--accent:#5369d8}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#fbfbfc;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{height:100%;display:flex;flex-direction:column}header{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#fff}
+.brand{font-size:13px;font-weight:850;letter-spacing:.16em}.brand b{color:var(--accent)}.tag{font-size:10px;color:var(--muted);letter-spacing:.12em}
+main{width:min(980px,100%);margin:auto;flex:1;min-height:0;padding:18px 18px 12px;display:flex;flex-direction:column}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}.eyebrow{font-size:10px;color:var(--accent);font-weight:800;letter-spacing:.18em}h1{font-size:clamp(22px,4vw,31px);letter-spacing:-.045em;margin:5px 0}.desc{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}button,select{border:1px solid var(--line);background:white;color:var(--ink);border-radius:11px;padding:9px 12px;font:inherit;font-size:11px}button.primary{background:var(--ink);color:white;border-color:var(--ink);font-weight:700}
+#game{position:relative;flex:1;min-height:270px;border:1px solid #eceef2;border-radius:20px;background:linear-gradient(145deg,#f5f6f9,#eef0f4);overflow:hidden;display:flex;align-items:center;justify-content:center}
+#board{display:grid;gap:4px;padding:7px;background:white;border:1px solid #e5e7ed;border-radius:14px;box-shadow:0 15px 45px #27334c16;touch-action:manipulation}
+.tile{border:0;border-radius:5px;padding:0;overflow:hidden;background-size:cover;background-repeat:no-repeat;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff48;transition:transform .12s,filter .12s}
+.tile:active{transform:scale(.96);filter:brightness(1.06)}.empty{background:transparent;box-shadow:none;border:1px dashed #d9dde6}
+.caption{position:absolute;left:15px;bottom:13px;color:#7b8290;font-size:10px;letter-spacing:.04em}
+.bottom{display:flex;align-items:center;gap:12px;padding:13px 2px 0}.bar{height:5px;background:#e8eaf0;border-radius:10px;flex:1;overflow:hidden}.fill{height:100%;width:0;background:var(--accent);transition:width .2s}.stat{font-size:11px;color:var(--muted);white-space:nowrap}
+#info{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px 0}.painting{font-size:12px;font-weight:700}.artist{font-size:11px;color:var(--muted);margin-top:3px}.hint{font-size:10px;color:var(--muted);text-align:right}
+#modal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#fbfcfff0;backdrop-filter:blur(7px);z-index:3;text-align:center;padding:20px}.card{max-width:340px;background:white;border:1px solid var(--line);border-radius:18px;padding:25px;box-shadow:0 20px 60px #202b4518}.seal{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#edf0ff;color:var(--accent);font-size:23px;margin:0 auto 12px}.card h2{font-size:24px;letter-spacing:-.04em;margin:0 0 8px}.card p{font-size:12px;color:var(--muted);line-height:1.55}.card .fact{background:#f7f8fb;padding:11px;border-radius:11px;margin:13px 0;text-align:left;color:#555e6b}
+@media(max-width:600px){header{height:52px;padding:0 13px}main{padding:13px 10px 9px}.top{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions select{flex:1}#game{border-radius:15px}.hint{display:none}#info{align-items:flex-start}.caption{left:9px;bottom:8px}}
+</style></head>
+<body><div id="app">
+<header><div class="brand">ART <b>HEIST</b></div><div class="tag">THE ART OF PLAY</div></header>
+<main>
+<div class="top"><div><div class="eyebrow">THE MODERN COLLECTION · 001</div><h1>Restore the masterpiece.</h1><div class="desc">Сдвигай соседние плитки в пустую ячейку, чтобы восстановить картину.</div></div>
+<div class="actions"><select id="size"><option value="3">3 × 3 · Easy</option><option value="4" selected>4 × 4 · Medium</option><option value="5">5 × 5 · Hard</option></select><button id="restart">Начать заново</button><button id="preview" class="primary">Образец</button></div></div>
+<div id="game"><div id="board"></div><div class="caption">SLIDING ART PUZZLE · NO TIMER, JUST FOCUS</div><div id="modal"><div class="card"><div class="seal">✓</div><h2>Masterpiece restored.</h2><p>Ты собрал картину. Время узнать немного больше об искусстве.</p><div class="fact" id="fact"></div><button class="primary" id="next">Следующая картина</button></div></div></div>
+<div class="bottom"><div class="bar"><div class="fill" id="fill"></div></div><div class="stat" id="moves">Ходы: 0</div><div class="stat" id="progress">0 / 16</div></div>
+<div id="info"><div><div class="painting" id="title">Abstract Still Life</div><div class="artist" id="artist">Original study · 2026</div></div><div class="hint">Нажми на плитку рядом с пустым местом</div></div>
+</main></div>
+<script>
+const board=document.querySelector('#board'),sizeSel=document.querySelector('#size'),game=document.querySelector('#game');
+const titles=[["Abstract Still Life","Original study · 2026","Эта оригинальная композиция создана специально для игры. Цветовые формы вдохновлены натюрмортами модернистов."],["Garden in Blue","Original study · 2026","В этой композиции цвет и ритм форм создают ощущение спокойного сада. Рассматривай детали, пока восстанавливаешь изображение."],["Golden Afternoon","Original study · 2026","Тёплая палитра и геометрические силуэты напоминают о том, как художники передают свет и настроение."]];
+let n=4,tiles=[],moves=0,empty=15,artUrl='',solved=false,showing=false,level=0;
+function artwork(which){
+ const c=document.createElement('canvas');c.width=900;c.height=900;const x=c.getContext('2d');
+ const palettes=[['#d8d6c8','#c16e55','#38575c','#e3b96d'],['#dce4df','#577b78','#d8b79c','#e7d9c5'],['#e9d7b9','#b76e4c','#41545a','#d7a84f']][which%3];
+ let g=x.createLinearGradient(0,0,900,900);g.addColorStop(0,palettes[0]);g.addColorStop(1,palettes[1]);x.fillStyle=g;x.fillRect(0,0,900,900);
+ x.fillStyle=palettes[3];x.beginPath();x.arc(670,210,105,0,Math.PI*2);x.fill();
+ x.fillStyle=palettes[2];x.beginPath();x.moveTo(80,730);x.bezierCurveTo(180,390,320,250,490,360);x.bezierCurveTo(630,450,670,600,820,730);x.closePath();x.fill();
+ x.fillStyle=palettes[1];x.beginPath();x.ellipse(430,560,185,265,-.3,0,Math.PI*2);x.fill();
+ x.fillStyle=palettes[3];x.beginPath();x.ellipse(430,410,120,145,.3,0,Math.PI*2);x.fill();
+ x.strokeStyle=palettes[2];x.lineWidth=24;x.beginPath();x.moveTo(100,170);x.bezierCurveTo(300,40,620,70,810,190);x.stroke();
+ x.fillStyle='#f2eee5';x.fillRect(0,780,900,120);
+ for(let i=0;i<65;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.12})`;x.beginPath();x.arc(Math.random()*900,Math.random()*900,Math.random()*12,0,7);x.fill()}
+ return c.toDataURL('image/jpeg',.92);
+}
+function shuffleSolvable(arr){
+ // Perform legal random moves from solved state, guaranteeing solvability.
+ let blank=arr.length-1,prev=-1;
+ for(let k=0;k<Math.max(100,n*n*35);k++){
+  const r=Math.floor(blank/n),c=blank%n,opts=[];
+  if(r>0)opts.push(blank-n);if(r<n-1)opts.push(blank+n);if(c>0)opts.push(blank-1);if(c<n-1)opts.push(blank+1);
+  const valid=opts.filter(v=>v!==prev);const next=valid[Math.floor(Math.random()*valid.length)];
+  [arr[blank],arr[next]]=[arr[next],arr[blank]];prev=blank;blank=next;
+ }
+ return arr;
+}
+function render(){
+ board.innerHTML='';board.style.gridTemplateColumns=`repeat(${n},1fr)`;
+ const max=Math.min(game.clientWidth-36,game.clientHeight-36,520);
+ const gap=4,side=Math.floor((max-gap*(n-1)-14)/n);
+ board.style.width=(side*n+gap*(n-1)+14)+'px';
+ const complete=tiles.filter((v,i)=>v===i).length;
+ document.querySelector('#moves').textContent='Ходы: '+moves;
+ document.querySelector('#progress').textContent=complete+' / '+(n*n);
+ document.querySelector('#fill').style.width=(complete/(n*n)*100)+'%';
+ tiles.forEach((v,pos)=>{
+  const b=document.createElement('button');b.className='tile'+(v===n*n-1?' empty':'');b.style.width=side+'px';b.style.height=side+'px';
+  if(v!==n*n-1){
+   const row=Math.floor(v/n),col=v%n;
+   b.style.backgroundImage=`url("${artUrl}")`;
+   b.style.backgroundSize=`${n*100}% ${n*100}%`;
+   b.style.backgroundPosition=`${n===1?0:col/(n-1)*100}% ${n===1?0:row/(n-1)*100}%`;
+   b.setAttribute('aria-label','Плитка пазла');
+  }else{b.disabled=true;}
+  b.addEventListener('click',()=>move(pos));board.appendChild(b);
+ });
+}
+function adjacent(a,b){return Math.abs(Math.floor(a/n)-Math.floor(b/n))+Math.abs(a%n-b%n)===1}
+function move(pos){if(solved||showing||!adjacent(pos,empty))return;[tiles[pos],tiles[empty]]=[tiles[empty],tiles[pos]];empty=pos;moves++;render();if(tiles.every((v,i)=>v===i)){solved=true;const t=titles[level%titles.length];document.querySelector('#fact').textContent=t[2];document.querySelector('#modal').style.display='flex';}}
+function newGame(next=false){if(next)level++;n=Number(sizeSel.value);moves=0;solved=false;showing=false;document.querySelector('#modal').style.display='none';const t=titles[level%titles.length];document.querySelector('#title').textContent=t[0];document.querySelector('#artist').textContent=t[1];artUrl=artwork(level);tiles=Array.from({length:n*n},(_,i)=>i);shuffleSolvable(tiles);empty=tiles.indexOf(n*n-1);render();}
+document.querySelector('#restart').onclick=()=>newGame(false);
+document.querySelector('#next').onclick=()=>newGame(true);
+sizeSel.onchange=()=>newGame(false);
+document.querySelector('#preview').onclick=()=>{if(showing)return;showing=true;const old=tiles.slice();tiles=Array.from({length:n*n},(_,i)=>i);empty=n*n-1;render();setTimeout(()=>{tiles=old;empty=tiles.indexOf(n*n-1);showing=false;render()},1200)};
+window.addEventListener('resize',render);newGame();
+</script></body></html>
